@@ -19,8 +19,13 @@ Whatever the route, the server checks the result against the BioBB metadata befo
 
 ## Connect
 
-Hosted server: `https://mmb.irbbarcelona.org/biobb-mcp/mcp` *(planned; not deployed yet)*. Until then, run it
-locally (next section).
+The hosted server at MMB/IRB is free and needs no sign-in. Its URL:
+
+```
+https://mmb.irbbarcelona.org/biobb-mcp/mcp
+```
+
+The [landing page](https://mmb.irbbarcelona.org/biobb-mcp/) repeats these instructions.
 
 Each client keeps its own list of MCP servers: a server added to Claude Code does not appear among the
 claude.ai or Claude Desktop connectors, and the other way round.
@@ -28,14 +33,14 @@ claude.ai or Claude Desktop connectors, and the other way round.
 **Claude Code**
 
 ```console
-claude mcp add --scope user --transport http biobb <url>
+claude mcp add --scope user --transport http biobb https://mmb.irbbarcelona.org/biobb-mcp/mcp
 ```
 
 `--scope user` makes it available in all your projects; start a new session afterwards.
 
 **claude.ai and Claude Desktop (custom connector)**
 
-Claude's servers connect to the URL, so it must be public HTTPS: a server on `localhost` can't be added here.
+Claude's servers connect to the URL, so it must be public HTTPS. The hosted URL works; a server on `localhost` can't be added here.
 
 - **Pro or Max:** *Settings → Connectors → Add custom connector*, paste the URL.
 - **Team or Enterprise:** members can't add custom connectors, so the button is disabled for them.
@@ -51,7 +56,7 @@ To write the configuration by hand, create `.vscode/mcp.json` in your project fo
 create it):
 
 ```json
-{"servers": {"biobb": {"type": "http", "url": "<url>"}}}
+{"servers": {"biobb": {"type": "http", "url": "https://mmb.irbbarcelona.org/biobb-mcp/mcp"}}}
 ```
 
 Newer VS Code versions can also save to `.mcp.json` at the workspace root, which uses `mcpServers` instead of
@@ -62,6 +67,8 @@ Newer VS Code versions can also save to `.mcp.json` at the workspace root, which
 In developer mode, add a connector with the URL. Like claude.ai, it needs a public HTTPS URL.
 
 ### Run it locally
+
+You don't need this to use the hosted server. It's for development, offline work, or keeping everything on your own machine.
 
 ```console
 pip install biobb_mcp

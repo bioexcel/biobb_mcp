@@ -100,9 +100,10 @@ The end-to-end scenarios (`tests/scenarios.py`):
   - It only uses versions that are on Bioconda (`main` label), and classifies the changes.
   - Additive changes (new versions, blocks, packages or workflows) merge themselves once CI and the end-to-end tests pass.
   - Breaking changes wait for a maintainer.
-- **Releases:** `release.yml` cuts a patch release.
-  - It publishes to PyPI and builds `ghcr.io/bioexcel/biobb_mcp`.
-  - It moves the `staging` tag, smoke-tests staging (`scripts/smoke_test.py`), then moves `production`.
+- **Releases:** `release.yml` is tag-driven; the version lives only in the tag.
+  - Tags are cut automatically when the bot's catalog update merges into `main`, or by hand (*Actions → Release → Run workflow*). Ordinary pushes to `main` never release.
+  - A tag publishes to PyPI and builds `ghcr.io/bioexcel/biobb_mcp`, moves the `staging` tag, smoke-tests staging (`scripts/smoke_test.py`), then moves `production`.
+  - Nothing runs until the repository variable `RELEASES_ENABLED` is `true`.
 - **Hosting:** the MMB host follows those tags (`deploy/compose.yml`, with Watchtower) behind the reverse proxy (`deploy/nginx.conf`).
   - The proxy serves the download folder itself.
   - Generated projects expire after 30 days.

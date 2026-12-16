@@ -78,11 +78,16 @@ systemctl list-timers biobb-mcp-update.timer
    gh variable set STAGING_URL -R bioexcel/biobb_mcp --body https://mmb.irbbarcelona.org/biobb-mcp-staging
    ```
 
-**First install only:** `:production` is created by the first promotion. If it doesn't exist yet, the
-production container has nothing to pull. A maintainer creates it once from the current release:
-```console
-docker buildx imagetools create -t ghcr.io/bioexcel/biobb_mcp:production ghcr.io/bioexcel/biobb_mcp:vX.Y.Z
+**First install only:** `:production` is created by the first promotion, so it may not exist yet
+(`docker buildx imagetools inspect ghcr.io/bioexcel/biobb_mcp:production` says "not found"). Until then,
+pin production to the release `:staging` points to, in `/srv/biobb-mcp/compose.override.yml`. Compose reads
+that file on its own, timer runs included:
+```yaml
+services:
+  production:
+    image: ghcr.io/bioexcel/biobb_mcp:v0.1.1
 ```
+Once `:production` exists, delete the file and run `sudo systemctl start biobb-mcp-update.service`.
 
 ## Operate
 
@@ -97,10 +102,11 @@ docker buildx imagetools create -t ghcr.io/bioexcel/biobb_mcp:production ghcr.io
 | Space used by projects | `sudo docker system df -v \| grep bundles` |
 
 **Rollback:**
-- **On this host, immediately:** pin the previous version in `compose.yml` (`image: ghcr.io/bioexcel/biobb_mcp:vX.Y.Z`)
-  and run `sudo docker compose up -d`. The timer keeps that pin until you restore `:production`.
-- **For good:** a maintainer moves the tag back with the `docker buildx imagetools create` command above,
-  using the previous version.
+- **On this host, immediately:** pin the previous version in `compose.override.yml`, as for the first install,
+  and run `sudo docker compose up -d`. The timer keeps that pin until you delete the file. Leave `compose.yml`
+  as the copy from the repository.
+- **For good:** a maintainer moves the tag back:
+  `docker buildx imagetools create -t ghcr.io/bioexcel/biobb_mcp:production ghcr.io/bioexcel/biobb_mcp:vX.Y.Z`.
 
 **Security settings of the containers:**
 - they run as an unprivileged user (uid 10001) on a read-only root filesystem;

@@ -42,6 +42,7 @@ DENYLIST = {
     "biobb_template": "infrastructure (template for new packages)",
     "biobb_structure_checking": "library used by biobb_model, no building blocks",
     "utils_biobb": "infrastructure (generators)",
+    "biobb_mcp": "this MCP server, no building blocks",
 }
 COMMON_PROPERTIES = {
     "restart", "remove_tmp", "sandbox_path", "disable_sandbox", "binary_path", "can_write_console_log",

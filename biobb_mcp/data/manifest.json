@@ -1,6 +1,6 @@
 {
   "builder_version": "0.1.0",
-  "built_at": "2026-12-16T08:54:21Z",
+  "built_at": "2026-12-16T11:20:57Z",
   "counts": {
     "blocks": 247,
     "packages": 20,
@@ -33,13 +33,14 @@
     "biobb_adapters": "infrastructure (workflow-manager adapters)",
     "biobb_common": "base library, no building blocks",
     "biobb_lsvs": "no release tag",
+    "biobb_mcp": "this MCP server, no building blocks",
     "biobb_md": "marked discontinued in the bioexcel/biobb README",
     "biobb_ml": "marked discontinued in the bioexcel/biobb README",
     "biobb_structure_checking": "library used by biobb_model, no building blocks",
     "biobb_template": "infrastructure (template for new packages)"
   },
   "sources": {
-    "biobb": "148e366dab32194e829efef2dde3185267322cba",
+    "biobb": "01d4ffa97a29a81726bfeedfc4e63054d73fa6a5",
     "biobb_amber": "v5.4.0",
     "biobb_analysis": "v5.4.0",
     "biobb_chemistry": "v5.4.1",

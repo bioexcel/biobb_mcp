@@ -483,6 +483,10 @@ def parse_notebook_template(workflow_name: str, nb: dict, blocks: dict[str, Bloc
             description = (text[: m.start()] + text[m.end():]).strip()
         else:
             description = text.strip()
+        # only the intro: the tutorial's "## Settings" (modules, conda installation and launch with git clone...)
+        # and "## Pipeline steps" sections describe the tutorial repository; the renderers write their own
+        description = re.split(r"^#{2,6}\s", description, maxsplit=1, flags=re.M)[0]
+        description = re.sub(r"(\s*\*{3,}\s*)+$", "", description).strip()
 
     # the "Input parameters" code cell
     param_idx = None

@@ -109,3 +109,16 @@ def test_python_flavour_loop_uses_prefix(catalog):
     assert conf["global_properties"]["pdb_codes"] == ["1AKI", "2LZM"]
     import re
     assert not re.search(r"\{[A-Za-z_]\w*\}", json.dumps(conf))  # no placeholders left in workflow.yml
+
+
+def test_no_tutorial_install_instructions(catalog):
+    """Template texts must not carry the tutorial repo's own install section (git clone ...)."""
+    for r in catalog.workflows.values():
+        for flavour, spec in r.templates.items():
+            pr = render_project(spec, catalog, flavour)
+            readme = pr.files["README.md"]
+            assert "git clone" not in readme, (r.name, flavour)
+            assert readme.count("conda env create") == 1, (r.name, flavour)
+            if flavour == "jupyter":
+                header = nbformat.reads(pr.files[f"{spec.name}.ipynb"], as_version=4).cells[0].source
+                assert "git clone" not in header and header.count("conda env create") == 1, r.name

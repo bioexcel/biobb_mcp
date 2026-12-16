@@ -87,6 +87,8 @@ jobs:
 
   promote:
     needs: publish
+    # skipped until the MMB staging server exists (repository variable STAGING_URL)
+    if: vars.STAGING_URL != ''
     runs-on: ubuntu-latest
     environment: production
     steps:

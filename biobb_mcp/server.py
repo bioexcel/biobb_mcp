@@ -457,6 +457,32 @@ def _add_download_route() -> None:
         return FileResponse(p, media_type=MIME.get(p.suffix, "text/plain"), filename=p.name)
 
 
+class NoEventStream:
+    """Answer GET (and HEAD) on the MCP endpoint with 405 Method Not Allowed.
+
+    The server is stateless (stateless_http=True): it never pushes messages, so it has no event stream to offer. The
+    MCP specification says such a server answers a GET on the endpoint with 405; the MCP library would instead open an
+    event stream that never carries anything and stays open as long as the client waits. Behind a proxy that holds
+    back responses until it has some data (compression, buffering), the client doesn't even get the headers.
+    Everything else goes to the MCP app unchanged.
+    """
+
+    def __init__(self, app, path: str = "/mcp"):  # type: ignore[no-untyped-def]
+        self.app = app
+        self.path = path.rstrip("/") or "/"
+
+    async def __call__(self, scope, receive, send):  # type: ignore[no-untyped-def]
+        if scope["type"] == "http" and scope["method"] in ("GET", "HEAD") and (scope["path"].rstrip("/") or "/") == self.path:
+            from starlette.responses import JSONResponse
+            response = JSONResponse(
+                {"jsonrpc": "2.0", "id": None,
+                 "error": {"code": -32000, "message": "Method Not Allowed: this server has no event stream; send requests with POST"}},
+                status_code=405, headers={"Allow": "POST"})
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="BioBB MCP server")
     ap.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
@@ -486,7 +512,10 @@ def main(argv: list[str] | None = None) -> None:
         if a.serve_downloads:
             _add_download_route()
         _start_cleanup()
-        mcp.run("streamable-http", host=a.host, port=a.port, streamable_http_path=a.path, stateless_http=True, json_response=True)
+        # what mcp.run("streamable-http", ...) does, with NoEventStream in front of the app
+        import uvicorn
+        app = mcp.streamable_http_app(streamable_http_path=a.path, stateless_http=True, json_response=True, host=a.host)
+        uvicorn.run(NoEventStream(app, a.path), host=a.host, port=a.port, log_level=mcp.settings.log_level.lower())
 
 
 if __name__ == "__main__":

@@ -49,9 +49,9 @@ jobs:
         run: |
           last=$(git tag --list 'v*' --sort=-v:refname | head -1)
           if [ -z "$last" ]; then
-            next="v$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+            next="v$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
           else
-            next=$(python -c "import sys; v = [int(x) for x in sys.argv[1].lstrip('v').split('.')]; i = {'major': 0, 'minor': 1, 'patch': 2}[sys.argv[2]]; v[i] += 1; v[i + 1:] = [0] * (2 - i); print('v' + '.'.join(map(str, v)))" "$last" "$BUMP")
+            next=$(python3 -c "import sys; v = [int(x) for x in sys.argv[1].lstrip('v').split('.')]; i = {'major': 0, 'minor': 1, 'patch': 2}[sys.argv[2]]; v[i] += 1; v[i + 1:] = [0] * (2 - i); print('v' + '.'.join(map(str, v)))" "$last" "$BUMP")
           fi
           echo "previous: ${last:-none}, next: $next"
           git tag "$next" && git push origin "$next"

@@ -19,25 +19,65 @@ Whatever the route, the server checks the result against the BioBB metadata befo
 
 ## Connect
 
-Hosted server: `https://mmb.irbbarcelona.org/biobb-mcp/mcp` *(planned; not deployed yet)*.
+Hosted server: `https://mmb.irbbarcelona.org/biobb-mcp/mcp` *(planned; not deployed yet)*. Until then, run it
+locally (next section).
 
-| Client | How |
-|---|---|
-| claude.ai / Claude Desktop | Settings → Connectors → *Add custom connector*, paste the URL |
-| Claude Code | `claude mcp add --transport http biobb <url>` |
-| ChatGPT | Developer mode → add a connector with the URL |
-| VS Code | `.vscode/mcp.json`: `{"servers": {"biobb": {"type": "http", "url": "<url>"}}}` |
+Each client keeps its own list of MCP servers: a server added to Claude Code does not appear among the
+claude.ai or Claude Desktop connectors, and the other way round.
 
-To run it locally instead:
+**Claude Code**
 
 ```console
-pip install biobb_mcp                                    # or: pip install -e . from a clone
-claude mcp add biobb -- biobb-mcp                        # stdio, for Claude Code
-biobb-mcp --transport streamable-http --port 8000 --serve-downloads   # HTTP, for other clients
+claude mcp add --scope user --transport http biobb <url>
 ```
 
-Locally, `biobb-mcp --allow-local-write` also lets `generate_project` write the files straight into a folder
-(`output_dir`).
+`--scope user` makes it available in all your projects; start a new session afterwards.
+
+**claude.ai and Claude Desktop (custom connector)**
+
+Claude's servers connect to the URL, so it must be public HTTPS: a server on `localhost` can't be added here.
+
+- **Pro or Max:** *Settings → Connectors → Add custom connector*, paste the URL.
+- **Team or Enterprise:** members can't add custom connectors, so the button is disabled for them.
+  1. An organization owner adds it once: *Organization settings → Connectors → Add → Custom → Web*, paste the URL, no authentication.
+  2. Each member then connects it from their own *Settings → Connectors*.
+
+  See [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+**VS Code (Copilot agent mode)**
+
+Open the Command Palette, run **MCP: Add Server**, choose **HTTP**, paste the URL and choose where to save it.
+To write the configuration by hand, create `.vscode/mcp.json` in your project folder (it does not exist until you
+create it):
+
+```json
+{"servers": {"biobb": {"type": "http", "url": "<url>"}}}
+```
+
+Newer VS Code versions can also save to `.mcp.json` at the workspace root, which uses `mcpServers` instead of
+`servers`. See [Add and use MCP servers in VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers).
+
+**ChatGPT**
+
+In developer mode, add a connector with the URL. Like claude.ai, it needs a public HTTPS URL.
+
+### Run it locally
+
+```console
+pip install biobb_mcp
+claude mcp add --scope user biobb -- biobb-mcp      # Claude Code, launched on demand (stdio)
+```
+
+Or run the server image, and connect Claude Code or VS Code to `http://localhost:8000/mcp`:
+
+```console
+docker run -d --name biobb-mcp-local --restart unless-stopped -p 127.0.0.1:8000:8000 \
+  ghcr.io/bioexcel/biobb_mcp:staging --serve-downloads --download-url http://localhost:8000/downloads
+```
+
+- **Apple silicon:** add `--platform linux/amd64`, because the image is built for amd64.
+- **Without Docker:** `biobb-mcp --transport streamable-http --port 8000 --serve-downloads` does the same.
+- **Writing files directly:** with `biobb-mcp --allow-local-write`, `generate_project` can also write the files straight into a folder (`output_dir`).
 
 ## What the assistant gets
 

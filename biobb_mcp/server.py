@@ -384,11 +384,18 @@ neutral and relaxed, as a Jupyter notebook") and get a ready-to-run project: the
 {workflows} curated workflows (built {built}).</p>
 <h2>Connect</h2>
 <p>MCP endpoint: <code>{mcp_url}</code></p>
+<p>Each client keeps its own list: a server added to Claude Code does not appear among the claude.ai or Claude
+Desktop connectors.</p>
 <ul>
-<li><b>claude.ai / Claude Desktop</b>: Settings &rarr; Connectors &rarr; Add custom connector, and paste the endpoint.</li>
-<li><b>Claude Code</b>: <code>claude mcp add --transport http biobb {mcp_url}</code></li>
+<li><b>Claude Code</b>: <code>claude mcp add --scope user --transport http biobb {mcp_url}</code>, then start a new session.</li>
+<li><b>claude.ai / Claude Desktop</b>, Pro or Max: Settings &rarr; Connectors &rarr; <i>Add custom connector</i>, and paste the endpoint.
+On <b>Team or Enterprise</b> plans the button is disabled for members. An organization owner adds the connector once
+(Organization settings &rarr; Connectors &rarr; Add &rarr; Custom &rarr; Web, no authentication), and each member
+then connects it from their own Settings &rarr; Connectors
+(<a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">help</a>).</li>
+<li><b>VS Code</b>: Command Palette &rarr; <i>MCP: Add Server</i> &rarr; HTTP, and paste the endpoint. By hand, create
+<code>.vscode/mcp.json</code> in your project with <code>{{"servers": {{"biobb": {{"type": "http", "url": "{mcp_url}"}}}}}}</code>.</li>
 <li><b>ChatGPT</b>: developer mode &rarr; add a connector with the endpoint.</li>
-<li><b>VS Code</b>: in <code>.vscode/mcp.json</code>: <code>{{"servers": {{"biobb": {{"type": "http", "url": "{mcp_url}"}}}}}}</code></li>
 </ul>
 <h2>Privacy</h2>
 <p>The server never receives your structures or data: projects reference your files by name. It keeps the generated

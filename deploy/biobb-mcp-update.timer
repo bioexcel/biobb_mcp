@@ -1,0 +1,12 @@
+# Run biobb-mcp-update.service every 5 minutes. The release workflow waits up to 20 minutes for staging.
+# Install: /etc/systemd/system/biobb-mcp-update.timer, then: systemctl enable --now biobb-mcp-update.timer
+[Unit]
+Description=Check GHCR for new BioBB MCP images every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

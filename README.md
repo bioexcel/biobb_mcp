@@ -151,9 +151,9 @@ The end-to-end scenarios (`tests/scenarios.py`):
   - Tags are cut automatically when the bot's catalog update merges into `main`, or by hand (*Actions → Release → Run workflow*). Ordinary pushes to `main` never release.
   - A tag publishes to PyPI and builds `ghcr.io/bioexcel/biobb_mcp`, moves the `staging` tag, smoke-tests staging (`scripts/smoke_test.py`), then moves `production`.
   - Nothing runs until the repository variable `RELEASES_ENABLED` is `true`.
-- **Hosting:** the MMB host follows those tags (`deploy/compose.yml`, with Watchtower) behind the reverse proxy (`deploy/nginx.conf`).
-  - The proxy serves the download folder itself.
-  - Generated projects expire after 30 days.
+- **Hosting** ([deploy/README.md](deploy/README.md)): production and staging containers on the MMB host, behind nginx.
+  - A systemd timer pulls the moved tags every 5 minutes; GitHub never connects to the host.
+  - Each server serves its own downloads and deletes generated projects after 30 days.
 
 Server environment variables: `BIOBB_MCP_PUBLIC_URL`, `BIOBB_MCP_DOWNLOAD_URL`, `BIOBB_MCP_BUNDLES_DIR`,
 `BIOBB_MCP_BUNDLE_TTL_DAYS`, `BIOBB_MCP_DATA`.

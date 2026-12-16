@@ -21,7 +21,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"
 
-# The public URLs come from the environment (see deploy/compose.yml):
-#   BIOBB_MCP_PUBLIC_URL    e.g. https://mmb.irbbarcelona.org/biobb-mcp
-#   BIOBB_MCP_DOWNLOAD_URL  e.g. https://mmb.irbbarcelona.org/biobb-mcp/downloads (served by the proxy from the volume)
+# Deployment: deploy/README.md. The public URLs come from the environment and the arguments (deploy/compose.yml):
+#   BIOBB_MCP_PUBLIC_URL                         e.g. https://mmb.irbbarcelona.org/biobb-mcp
+#   --serve-downloads --download-url <url>       e.g. https://mmb.irbbarcelona.org/biobb-mcp/downloads
 ENTRYPOINT ["biobb-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]

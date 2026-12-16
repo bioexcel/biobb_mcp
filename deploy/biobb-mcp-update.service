@@ -1,0 +1,15 @@
+# Pull the BioBB MCP images and restart a container only when its tag moved (see deploy/README.md).
+# Install: /etc/systemd/system/biobb-mcp-update.service, with biobb-mcp-update.timer.
+[Unit]
+Description=Update the BioBB MCP containers from GHCR
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/biobb-mcp
+ExecStart=/usr/bin/docker compose pull --quiet
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+# Remove superseded BioBB MCP images only, never other images on the host
+ExecStartPost=/usr/bin/docker image prune -f --filter label=org.opencontainers.image.source=https://github.com/bioexcel/biobb_mcp

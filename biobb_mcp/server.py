@@ -374,9 +374,11 @@ async def health(request):  # type: ignore[no-untyped-def]
 LANDING = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioBB MCP server</title>
+<link rel="icon" type="image/png" href="static/biobb_icon.png">
 <style>body{{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1f2933}}
-code,pre{{background:#f3f4f6;border-radius:4px}}pre{{padding:.75rem;overflow:auto}}code{{padding:.1rem .3rem}}h2{{margin-top:2rem}}</style>
+code,pre{{background:#f3f4f6;border-radius:4px}}pre{{padding:.75rem;overflow:auto}}code{{padding:.1rem .3rem}}h2{{margin-top:2rem}}header img{{display:block;height:75px;width:auto;margin-bottom:.5rem}}</style>
 </head><body>
+<header><a href="https://mmb.irbbarcelona.org/biobb/"><img src="static/biobb_logo.png" alt="BioExcel Building Blocks (biobb)" width="241" height="75"></a></header>
 <h1>BioExcel Building Blocks: MCP server</h1>
 <p>Ask an AI assistant for a BioBB workflow in plain words ("I have the lysozyme structure and I want it in water,
 neutral and relaxed, as a Jupyter notebook") and get a ready-to-run project: the notebook (or a Python workflow),
@@ -415,6 +417,19 @@ async def landing(request):  # type: ignore[no-untyped-def]
     ttl = os.environ.get("BIOBB_MCP_BUNDLE_TTL_DAYS", "30")
     return HTMLResponse(LANDING.format(release_set=cat.release_set or "", packages=len(cat.packages), blocks=len(cat.blocks),
                                        workflows=len(cat.workflows), built=cat.built_at[:10], mcp_url=public + "/mcp", ttl=ttl))
+
+
+STATIC = Path(__file__).parent / "static"
+STATIC_FILES = {"biobb_logo.png": "image/png", "biobb_icon.png": "image/png"}
+
+
+@mcp.custom_route("/static/{name}", methods=["GET"], include_in_schema=False)
+async def static_file(request):  # type: ignore[no-untyped-def]
+    from starlette.responses import FileResponse, PlainTextResponse
+    name = request.path_params["name"]
+    if name not in STATIC_FILES:  # fixed list: no path handling at all
+        return PlainTextResponse("Not found", status_code=404)
+    return FileResponse(STATIC / name, media_type=STATIC_FILES[name], headers={"Cache-Control": "public, max-age=86400"})
 
 
 def _start_cleanup(every_hours: float = 6) -> None:

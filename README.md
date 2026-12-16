@@ -5,7 +5,9 @@ Ask an AI assistant for a workflow in plain words and get a project that runs:
 
 > *"I have the lysozyme crystal structure and I want to simulate it. Can you get it ready? In water, neutral and relaxed. In Jupyter notebook."*
 
-→ `lysozyme_md_setup.ipynb`, `environment.yml` (exact BioBB versions from Bioconda) and `README.md` (how to install and run it).
+→ `lysozyme_md_setup.ipynb`, `environment.yml` (exact BioBB versions from Bioconda) and `README.md` (how to install and run it),
+plus `biobb_spec.json`: the recipe the files were generated from. Give it back to the assistant later to modify the
+workflow; the generated README explains it, with a step of that project as an example.
 
 Two outputs ("flavours") are supported: a **Jupyter notebook** in the style of the BioBB tutorials, or **pure Python**
 (`workflow.py` + `workflow.yml`, the layout of [biobb_workflows](https://github.com/bioexcel/biobb_workflows)).

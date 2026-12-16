@@ -122,3 +122,28 @@ def test_no_tutorial_install_instructions(catalog):
             if flavour == "jupyter":
                 header = nbformat.reads(pr.files[f"{spec.name}.ipynb"], as_version=4).cells[0].source
                 assert "git clone" not in header and header.count("conda env create") == 1, r.name
+
+
+def _spec_steps(spec: dict):
+    for st in spec["steps"]:
+        yield st
+        yield from st.get("steps", [])
+
+
+def test_readme_documents_biobb_spec(catalog):
+    """The README explains biobb_spec.json with an excerpt that is really a step of that file."""
+    import re
+    specs = [(f"{r.name}/{fl}", sp, fl) for r in catalog.workflows.values() for fl, sp in r.templates.items()]
+    scen = {"a": scenario_a(catalog), "b": scenario_b(catalog), "c": scenario_c()}
+    specs += [(f"scenario_{k}/{fl}", sp, fl) for k, sp in scen.items() for fl in ("jupyter", "python")]
+    for label, spec, flavour in specs:
+        pr = render_project(spec, catalog, flavour)
+        assert pr.ok, label
+        readme = pr.files["README.md"]
+        section = readme.split("## Modify this workflow", 1)[1].split("\n## ", 1)[0]
+        m = re.search(r"(`{3,4})json\n(.*?)\n\1\n", section, re.S)
+        assert m, label
+        shown = json.loads(m.group(2))
+        full = next(st for st in _spec_steps(json.loads(pr.files["biobb_spec.json"])) if st.get("name") == shown["name"])
+        assert all(full[k] == v for k, v in shown.items()), label
+        assert "give this file back" in section, label

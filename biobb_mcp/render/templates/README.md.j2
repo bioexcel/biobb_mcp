@@ -66,6 +66,26 @@ Some steps are custom Python written for this workflow, not building blocks: {{ 
 
 {% for w in warnings %}* {{ w }}
 {% endfor %}{% endif %}
+## Modify this workflow
+
+**biobb_spec.json** is the recipe these files were generated from, in the format of the [BioBB MCP server](https://github.com/bioexcel/biobb_mcp): the parameters, the files you provide, and every step with its building block, its file connections and its settings. {{ "The notebook and this README were" if flavour == "jupyter" else "workflow.py, workflow.yml and this README were" }} written from it.
+{% if excerpt %}
+This is step `{{ excerpt.name }}`, as it appears in the file:
+
+{{ excerpt_fence }}json
+{{ excerpt.json }}
+{{ excerpt_fence }}
+{% if excerpt.notes %}
+In the paths: {{ excerpt.notes }}.
+{% endif %}{% endif %}
+To change the workflow, give this file back to an AI assistant connected to the BioBB MCP server and say what you want, for example:
+
+> *Here's my biobb_spec.json: {% if excerpt and excerpt.setting %}in step `{{ excerpt.name }}`, change `{{ excerpt.setting }}` to …, {% else %}change …, {% endif %}and add a step that …*
+
+The assistant edits the recipe, checks it against the BioBB metadata and generates a new project, with the BioBB versions available at that time. Editing the {{ "notebook" if flavour == "jupyter" else "workflow files" }} by hand doesn't update biobb_spec.json, so give the assistant your edits too.
+
+You don't need biobb_spec.json to run the workflow: {{ "the notebook doesn't" if flavour == "jupyter" else "workflow.py doesn't" }} read it.
+
 ## Citation
 
 If you use this workflow, please cite: Andrio, P., Hospital, A., Conejero, J. et al. BioExcel Building Blocks, a software library for interoperable biomolecular simulation workflows. *Sci Data* **6**, 169 (2019). https://doi.org/10.1038/s41597-019-0177-4

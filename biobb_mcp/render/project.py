@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,33 @@ def _fmt_time(ps: float) -> str:
     if ps >= 1000:
         return f"{ps / 1000:g} ns"
     return f"{ps:g} ps"
+
+
+def _spec_excerpt(s: WorkflowSpec) -> dict[str, str] | None:
+    """One block step of biobb_spec.json, as shown in the README: preferably one that is wired to an
+    earlier step and has settings, so the excerpt shows both."""
+    blocks = [st for st, _ in s.iter_steps() if isinstance(st, BlockStep)]
+    if not blocks:
+        return None
+    def wired(st: BlockStep) -> bool:
+        return any(str(v).startswith("dependency/") for v in st.paths.values())
+    st = next((b for b in blocks if wired(b) and b.properties), None) or next((b for b in blocks if b.properties), blocks[0])
+    d = st.model_dump(mode="json", exclude_none=True)
+    shown = {k: d[k] for k in ("kind", "name", "tool", "title", "when", "paths", "properties") if d.get(k) not in (None, {}, "")}
+    text = json.dumps(shown, indent=2)
+    notes = []
+    if wired(st):
+        notes.append("`dependency/<step>/<output>` takes a file made by an earlier step")
+    ph = re.search(r"\{([A-Za-z_]\w*)\}", text)
+    if ph:
+        loop_vars = {g.var for g in s.steps if isinstance(g, ForeachGroup)}
+        what = ("the parameter" if ph.group(1) in s.parameters else
+                "the loop variable" if ph.group(1) in loop_vars else "the variable")
+        notes.append(f"`{{{ph.group(1)}}}` is replaced by the value of {what} `{ph.group(1)}`")
+    if any(str(v).startswith("file:") for v in st.paths.values()):
+        notes.append("`file:<name>` is a file you provide")
+    return {"name": st.name, "json": text, "notes": "; ".join(notes),
+            "setting": next(iter(st.properties), None)}
 
 
 def render_project(spec: WorkflowSpec | dict | str, catalog: Catalog, flavour: str = "jupyter") -> Project:
@@ -78,7 +106,9 @@ def render_project(spec: WorkflowSpec | dict | str, catalog: Catalog, flavour: s
         file_list.append({"name": "workflow.yml", "what": "the configuration: inputs, outputs and settings of every step."})
     file_list.append({"name": "environment.yml", "what": "the conda environment with all the dependencies."})
     file_list.append({"name": "README.md", "what": "this file."})
-    file_list.append({"name": "biobb_spec.json", "what": "the workflow description used to generate these files (give it back to the assistant to modify the workflow)."})
+    file_list.append({"name": "biobb_spec.json", "what": "the recipe these files were generated from (see *Modify this workflow*)."})
+    spec_json = json.dumps(s.model_dump(mode="json", exclude_none=True), indent=2) + "\n"
+    excerpt = _spec_excerpt(s)
     custom = [st.name for st, _ in s.iter_steps() if isinstance(st, CodeStep) and st.origin != "curated" and flavour in st.flavours]
     wrapped = []
     for st in s.block_steps():
@@ -96,8 +126,9 @@ def render_project(spec: WorkflowSpec | dict | str, catalog: Catalog, flavour: s
         pins=", ".join(f"`{d}`" for d in deps if d.startswith("biobb_")) or "none", notebook=f"{s.name}.ipynb",
         working_dir=(s.global_properties.get("working_dir_path") or s.name), md_runs=md_runs,
         sim_time=_fmt_time(rep.facts.get("simulated_time_ps", 0) or 0), custom_code=", ".join(custom),
-        warnings=warnings[:20], wrapped=", ".join(wrapped),
+        warnings=warnings[:20], wrapped=", ".join(wrapped), excerpt=excerpt,
+        excerpt_fence="````" if excerpt and "```" in excerpt["json"] else "```",
     )
     files["README.md"] = readme
-    files["biobb_spec.json"] = json.dumps(s.model_dump(mode="json", exclude_none=True), indent=2) + "\n"
+    files["biobb_spec.json"] = spec_json
     return Project(ok=True, report=rep, files=files, flavour=flavour)

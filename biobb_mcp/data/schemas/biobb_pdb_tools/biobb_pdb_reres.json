@@ -1,0 +1,87 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_pdb_tools/json_schemas/1.0/biobb_pdb_reres",
+    "name": "biobb_pdb_tools Pdbreres",
+    "title": "Renumbers the residues of the PDB file starting from a given number (default 1).",
+    "description": "This tool renumbers the residues of the PDB file starting from a given number (default 1). It can be used to renumber the residues of a PDB file starting from a given number.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "pdb_tools",
+            "version": ">=2.5.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_file_path",
+        "output_file_path"
+    ],
+    "properties": {
+        "input_file_path": {
+            "type": "string",
+            "description": "Input PDB file",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_pdb_tools/master/biobb_pdb_tools/test/data/pdb_tools/1AKI.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Input PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_file_path": {
+            "type": "string",
+            "description": "Renumbered PDB file by number of redisue selected",
+            "filetype": "output",
+            "sample": "https://github.com/bioexcel/biobb_pdb_tools/blob/master/biobb_pdb_tools/test/reference/pdb_tools/ref_pdb_reres.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Renumbered PDB file by number of redisue selected",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "number": {
+                    "type": "integer",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Number of the protein residue."
+                },
+                "binary_path": {
+                    "type": "string",
+                    "default": "pdb_reres",
+                    "wf_prop": false,
+                    "description": "Path to the pdb_reres executable binary."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

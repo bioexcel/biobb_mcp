@@ -1,0 +1,87 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_pdb_tools/json_schemas/1.0/biobb_pdb_mkensemble",
+    "name": "biobb_pdb_tools Mkensemble",
+    "title": "Merges several PDB files into one multi-model (ensemble) file.",
+    "description": "This tool merges several PDB files into one multi-model (ensemble) file. It can be used to merge several PDB files into one multi-model (ensemble) file.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "pdb_tools",
+            "version": ">=2.5.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_file_path",
+        "output_file_path"
+    ],
+    "properties": {
+        "input_file_path": {
+            "type": "string",
+            "description": "Input ZIP file of selected proteins",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_pdb_tools/master/biobb_pdb_tools/test/data/pdb_tools/input_pdb_mkensemble.zip",
+            "enum": [
+                ".*\\.zip$",
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.zip$",
+                    "description": "Input ZIP file of selected proteins",
+                    "edam": "format_3987"
+                },
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Input ZIP file of selected proteins",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_file_path": {
+            "type": "string",
+            "description": "Multi-model (ensemble) PDB file with input PDBs merged",
+            "filetype": "output",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_pdb_tools/master/biobb_pdb_tools/test/reference/pdb_tools/ref_pdb_mkensemble.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Multi-model (ensemble) PDB file with input PDBs merged",
+                    "edam": "format_3987"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "binary_path": {
+                    "type": "string",
+                    "default": "pdb_mkensemble",
+                    "wf_prop": false,
+                    "description": "Path to the pdb_mkensemble executable binary."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

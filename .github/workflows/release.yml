@@ -1,0 +1,95 @@
+name: Release
+
+# 1. A merged catalog update (or any change to the package) on main cuts a patch release.
+# 2. A tag vX.Y.Z builds the wheel (PyPI) and the image (GHCR), moves the `staging` tag, smoke-tests
+#    staging, then moves `production`. The MMB host pulls these tags (deploy/compose.yml).
+on:
+  push:
+    branches: [main]
+    paths: ["biobb_mcp/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write  # PyPI trusted publishing
+
+jobs:
+  tag:
+    # the release commit below also touches biobb_mcp/: do not tag it again
+    # skipped until the bot GitHub App is configured (vars.BOT_APP_ID, secrets.BOT_APP_PRIVATE_KEY)
+    if: vars.BOT_APP_ID != '' && github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app.outputs.token }}
+      - name: Bump the patch version and tag
+        run: |
+          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('biobb_mcp/__init__.py').read()).group(1))")
+          n=$(python -c "a='$v'.split('.');a[2]=str(int(a[2])+1);print('.'.join(a))")
+          sed -i "s/__version__ = \"$v\"/__version__ = \"$n\"/" biobb_mcp/__init__.py
+          sed -i "s/^version = \"$v\"/version = \"$n\"/" pyproject.toml
+          git config user.name "biobb-mcp-bot"; git config user.email "biobb-mcp-bot@users.noreply.github.com"
+          git commit -am "Release v$n" && git tag "v$n" && git push --atomic origin HEAD "v$n"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the image; move `staging`
+        run: |
+          img=ghcr.io/bioexcel/biobb_mcp
+          docker build -f deploy/Dockerfile -t $img:${GITHUB_REF_NAME} -t $img:staging .
+          docker push $img:${GITHUB_REF_NAME}
+          docker push $img:staging
+
+  promote:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Wait for staging to run the new version
+        run: |
+          want=${GITHUB_REF_NAME#v}
+          for i in $(seq 1 60); do
+            got=$(curl -fsS "${{ vars.STAGING_URL }}/health" | python -c "import sys,json;print(json.load(sys.stdin)['version'])" || true)
+            [ "$got" = "$want" ] && exit 0; sleep 20
+          done
+          echo "staging did not update to $want"; exit 1
+      - name: Smoke test staging
+        run: python scripts/smoke_test.py "${{ vars.STAGING_URL }}"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Move `production` (rollback = move it back to the previous version)
+        run: |
+          img=ghcr.io/bioexcel/biobb_mcp
+          docker pull $img:${GITHUB_REF_NAME}
+          docker tag $img:${GITHUB_REF_NAME} $img:production
+          docker push $img:production

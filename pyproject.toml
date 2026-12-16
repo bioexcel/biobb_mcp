@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "biobb_mcp"
+version = "0.1.0"
+description = "MCP server that turns plain-language requests into runnable BioExcel Building Blocks (BioBB) workflows: Jupyter notebooks and pure Python."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Biobb developers" }]
+keywords = ["Bioinformatics", "Workflows", "BioExcel", "MCP", "Molecular Dynamics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX",
+]
+dependencies = [
+    "mcp>=2.3,<3",
+    "pydantic>=2.6",
+    "nbformat>=5.9",
+    "pyyaml>=6",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+biobb-mcp = "biobb_mcp.server:main"
+biobb-mcp-build-catalog = "biobb_mcp.catalog.build:main"
+
+[project.urls]
+Homepage = "https://github.com/bioexcel/biobb_mcp"
+Documentation = "https://github.com/bioexcel/biobb_mcp#readme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["biobb_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["tests/e2e/work", ".condaenv", "*.egg-info"]
+markers = ["e2e: slow end-to-end tests that create conda environments and run workflows"]
+addopts = "-m 'not e2e'"

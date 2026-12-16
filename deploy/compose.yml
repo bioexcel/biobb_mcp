@@ -1,0 +1,41 @@
+# Staging and production on one host, updated by pulling: Watchtower follows the image tags
+# `staging` and `production`, which GitHub Actions moves after building and smoke-testing a release.
+# GitHub never needs access into the MMB network.
+#
+#   docker compose -f deploy/compose.yml up -d
+#
+# The reverse proxy (deploy/nginx.conf) publishes:
+#   /biobb-mcp/            -> production (127.0.0.1:8000), downloads from /srv/biobb-mcp/production/bundles
+#   /biobb-mcp-staging/    -> staging    (127.0.0.1:8001), downloads from /srv/biobb-mcp/staging/bundles
+
+services:
+  production:
+    image: ghcr.io/bioexcel/biobb_mcp:production
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      BIOBB_MCP_PUBLIC_URL: https://mmb.irbbarcelona.org/biobb-mcp
+      BIOBB_MCP_DOWNLOAD_URL: https://mmb.irbbarcelona.org/biobb-mcp/downloads
+    volumes: ["/srv/biobb-mcp/production/bundles:/data/bundles"]
+    labels: ["com.centurylinklabs.watchtower.enable=true"]
+    mem_limit: 1g
+    cpus: 2
+
+  staging:
+    image: ghcr.io/bioexcel/biobb_mcp:staging
+    restart: unless-stopped
+    ports: ["127.0.0.1:8001:8000"]
+    environment:
+      BIOBB_MCP_PUBLIC_URL: https://mmb.irbbarcelona.org/biobb-mcp-staging
+      BIOBB_MCP_DOWNLOAD_URL: https://mmb.irbbarcelona.org/biobb-mcp-staging/downloads
+      BIOBB_MCP_BUNDLE_TTL_DAYS: "2"
+    volumes: ["/srv/biobb-mcp/staging/bundles:/data/bundles"]
+    labels: ["com.centurylinklabs.watchtower.enable=true"]
+    mem_limit: 1g
+    cpus: 1
+
+  watchtower:
+    image: containrrr/watchtower
+    restart: unless-stopped
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    command: --label-enable --interval 300 --cleanup

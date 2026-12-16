@@ -1,0 +1,64 @@
+name: Catalog update
+
+# Keeps the catalog current with no manual step for normal releases (plan section 7):
+# rebuild from bioexcel/biobb + package tags (only versions on Bioconda main) + biobb_workflows,
+# classify the diff, open a PR. Additive changes merge themselves once CI and e2e pass (branch protection
+# requires them); breaking changes wait for a maintainer.
+on:
+  schedule:
+    - cron: "17 5 * * *"  # daily
+  workflow_dispatch:
+  repository_dispatch:
+    types: [biobb-release]  # sent by the release flows once the Bioconda upload is confirmed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    # skipped until the bot GitHub App is configured (vars.BOT_APP_ID, secrets.BOT_APP_PRIVATE_KEY)
+    if: vars.BOT_APP_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      # A GitHub App token, so that the PR it opens triggers CI (PRs opened with GITHUB_TOKEN do not).
+      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app.outputs.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Rebuild the catalog and classify the diff
+        id: diff
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+        run: python scripts/catalog_update.py
+      - name: Open or update the pull request
+        if: steps.diff.outputs.classification != 'none'
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
+          branch: catalog-update
+          commit-message: "Catalog update (${{ steps.diff.outputs.classification }})"
+          title: "Catalog update: ${{ steps.diff.outputs.classification }}"
+          body-path: ${{ steps.diff.outputs.changelog }}
+          labels: catalog:${{ steps.diff.outputs.classification }}
+      - name: Additive changes merge themselves once the required checks pass
+        if: steps.diff.outputs.classification == 'additive' && steps.pr.outputs.pull-request-number
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh pr merge "${{ steps.pr.outputs.pull-request-number }}" --auto --squash
+      - name: Breaking changes wait for a maintainer
+        if: steps.diff.outputs.classification == 'breaking' && steps.pr.outputs.pull-request-number
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh pr comment "${{ steps.pr.outputs.pull-request-number }}" --body \
+            "This update has breaking changes (see the list above). Production keeps the previous catalog until a maintainer reviews and merges it."

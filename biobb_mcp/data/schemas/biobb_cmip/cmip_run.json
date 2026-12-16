@@ -1,0 +1,386 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_cmip/json_schemas/1.0/cmip_run",
+    "name": "biobb_cmip CmipRun",
+    "title": "Wrapper class for the CMIP cmip module.",
+    "description": "Compute classical molecular interaction potentials with the CMIP cmip module.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "CMIP cmip",
+            "version": "2.7.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_pdb_path"
+    ],
+    "properties": {
+        "input_pdb_path": {
+            "type": "string",
+            "description": "Path to the input PDB file",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_cmip/master/biobb_cmip/test/data/cmip/RBD-hACE2.hACE2.cmip.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the input PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "input_probe_pdb_path": {
+            "type": "string",
+            "description": "Path to the input probe file in PDB format",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_cmip/master/biobb_cmip/test/data/cmip/RBD-hACE2.RBD.cmip.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the input probe file in PDB format",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_pdb_path": {
+            "type": "string",
+            "description": "Path to the output PDB file, its name must end in .pdb and not contain underscores",
+            "filetype": "output",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_cmip/master/biobb_cmip/test/reference/cmip/cmip_docking.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the output PDB file, its name must end in .pdb and not contain underscores",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_grd_path": {
+            "type": "string",
+            "description": "Path to the output grid file in GRD format",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.grd$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.grd$",
+                    "description": "Path to the output grid file in GRD format",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_cube_path": {
+            "type": "string",
+            "description": "Path to the output grid file in cube format",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.cube$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.cube$",
+                    "description": "Path to the output grid file in cube format",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_rst_path": {
+            "type": "string",
+            "description": "Path to the output restart file",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the output restart file",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "input_rst_path": {
+            "type": "string",
+            "description": "Path to the input restart file",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the input restart file",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_byat_path": {
+            "type": "string",
+            "description": "Path to the output atom by atom energy file",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$",
+                ".*\\.out$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the output atom by atom energy file",
+                    "edam": "format_2330"
+                },
+                {
+                    "extension": ".*\\.out$",
+                    "description": "Path to the output atom by atom energy file",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_log_path": {
+            "type": "string",
+            "description": "Path to the output CMIP log file LOG",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.log$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.log$",
+                    "description": "Path to the output CMIP log file LOG",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "input_vdw_params_path": {
+            "type": "string",
+            "description": "Path to the CMIP input Van der Waals force parameters, if not provided the CMIP conda installation one is used (\"$CONDA_PREFIX/share/cmip/dat/vdwprm\")",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the CMIP input Van der Waals force parameters, if not provided the CMIP conda installation one is used (\"$CONDA_PREFIX/share/cmip/dat/vdwprm\")",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "input_params_path": {
+            "type": "string",
+            "description": "Path to the CMIP input parameters file",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the CMIP input parameters file",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_json_box_path": {
+            "type": "string",
+            "description": "Path to the output CMIP box in JSON format",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.json$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "Path to the output CMIP box in JSON format",
+                    "edam": "format_3464"
+                }
+            ]
+        },
+        "output_json_external_box_path": {
+            "type": "string",
+            "description": "Path to the output external CMIP box in JSON format",
+            "filetype": "output",
+            "sample": null,
+            "enum": [
+                ".*\\.json$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "Path to the output external CMIP box in JSON format",
+                    "edam": "format_3464"
+                }
+            ]
+        },
+        "input_json_box_path": {
+            "type": "string",
+            "description": "Path to the input CMIP box in JSON format",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.json$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "Path to the input CMIP box in JSON format",
+                    "edam": "format_3464"
+                }
+            ]
+        },
+        "input_json_external_box_path": {
+            "type": "string",
+            "description": "Path to the input external CMIP box in JSON format",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.json$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "Path to the input external CMIP box in JSON format",
+                    "edam": "format_3464"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "execution_type": {
+                    "type": "string",
+                    "default": "mip_pos",
+                    "wf_prop": false,
+                    "description": "Default options for the params file, each one creates a different params file. ",
+                    "enum": [
+                        "check_only",
+                        "mip_pos",
+                        "mip_neg",
+                        "mip_neu",
+                        "solvation",
+                        "pb_interaction_energy",
+                        "docking",
+                        "docking_rst"
+                    ],
+                    "property_formats": [
+                        {
+                            "name": "check_only",
+                            "description": "Dry Run of CMIP"
+                        },
+                        {
+                            "name": "mip_pos",
+                            "description": "MIP O+  Mehler Solmajer dielectric"
+                        },
+                        {
+                            "name": "mip_neg",
+                            "description": "MIP O-  Mehler Solmajer dielectric"
+                        },
+                        {
+                            "name": "mip_neu",
+                            "description": "MIP Oxygen Mehler Solmajer dielectric"
+                        },
+                        {
+                            "name": "solvation",
+                            "description": "Solvation & MEP"
+                        },
+                        {
+                            "name": "pb_interaction_energy",
+                            "description": "Docking Interaction energy calculation. PB electrostatics"
+                        },
+                        {
+                            "name": "docking",
+                            "description": "Docking Mehler Solmajer dielectric"
+                        },
+                        {
+                            "name": "docking_rst",
+                            "description": "Docking from restart file"
+                        }
+                    ]
+                },
+                "params": {
+                    "type": "object",
+                    "default": {},
+                    "wf_prop": false,
+                    "description": "CMIP options specification."
+                },
+                "binary_path": {
+                    "type": "string",
+                    "default": "cmip",
+                    "wf_prop": false,
+                    "description": "Path to the CMIP cmip executable binary."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                },
+                "container_path": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of your container."
+                },
+                "container_image": {
+                    "type": "string",
+                    "default": "cmip/cmip:latest",
+                    "wf_prop": false,
+                    "description": "Container Image identifier."
+                },
+                "container_volume_path": {
+                    "type": "string",
+                    "default": "/data",
+                    "wf_prop": false,
+                    "description": "Path to an internal directory in the container."
+                },
+                "container_user_id": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "User number id to be mapped inside the container."
+                },
+                "container_shell_path": {
+                    "type": "string",
+                    "default": "/bin/bash",
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of the container shell."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

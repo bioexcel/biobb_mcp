@@ -1,0 +1,57 @@
+# Curated mapping from the words users say to BioBB choices.
+# Served as the resource biobb://protocol-hints and used by the build_workflow prompt.
+# Each hint says what the phrase usually means, which blocks and properties express it,
+# and what to ask the user when the default is not obvious.
+
+md_setup:
+  "in water / solvated":
+    means: Put the system in a periodic box filled with explicit water.
+    gromacs: editconf (box_type, distance_to_molecule) + solvate; the water model comes from pdb2gmx water_type.
+    amber: leap_solvate (box_type, distance_to_molecule) or leap_gen_top with solvation options.
+    defaults: {box_type: cubic or octahedron, distance_to_molecule: 1.0 nm, water_type: spce or tip3p}
+    ask_if_unclear: Box shape and margin only if the user cares (membranes and long proteins do).
+  "neutral / neutralised":
+    means: Add only the counter-ions needed to make the net charge zero.
+    gromacs: grompp (simulation_type ions or minimization, maxwarn 1) -> genion {neutral: true, concentration: 0}.
+    amber: leap_add_ions with neutralise.
+    note: "Neutral" does not mean physiological salt. If the user says "physiological", use concentration 0.15 (mol/L) with neutral true.
+  "physiological salt / 150 mM":
+    means: Neutralise and add NaCl to 0.15 M.
+    gromacs: genion {neutral: true, concentration: 0.15}
+  "relaxed / equilibrated / ready to simulate":
+    means: Energy minimisation, then restrained equilibration at constant volume (NVT) and constant pressure (NPT).
+    gromacs: grompp {simulation_type: minimization} + mdrun; grompp {simulation_type: nvt} + mdrun; grompp {simulation_type: npt} + mdrun.
+    note: >-
+      biobb_gromacs grompp presets already restrain heavy atoms (-DPOSRES) for minimization, nvt and npt, and
+      default to 5000 steps (10 ps with dt 0.002 ps). Typical setups use 50000 steps (100 ps) for NVT and NPT.
+      "Get it ready" usually means stop after NPT and prepare (grompp, simulation_type free) but do not run production.
+  "production / free MD":
+    means: Unrestrained dynamics after equilibration.
+    gromacs: grompp {simulation_type: free, mdp: {nsteps: N}} + mdrun.
+    ask_if_unclear: Simulation length (ns) and whether to run it in the notebook or just prepare the tpr.
+  force_field:
+    gromacs_pdb2gmx: [amber99sb-ildn (default), amber99sb, charmm27, oplsaa, gromos54a7]
+    note: Ask only if the user's community has a preference; amber99sb-ildn is a sound default for proteins.
+  temperature:
+    note: Presets run at 300 K (ref-t). Change mdp ref-t (and gen-temp for nvt) if the user names another temperature.
+
+input_structure:
+  "I have the structure / my PDB file":
+    means: A local file. Declare it in inputs (file:<name>) and reference it by name; do not fetch it.
+  "PDB code (e.g. 1AKI)":
+    means: Fetch it at run time with biobb_io pdb {pdb_code}.
+  "AlphaFold model / UniProt id":
+    means: Fetch with biobb_io alphafold {uniprot_code}.
+  "crystal structure":
+    note: >-
+      Crystal structures often have missing side chains, alternate locations, waters and ligands. A setup usually
+      checks and fixes the structure first (biobb_model fix_side_chain, fix_altlocs; biobb_structure_utils
+      extract_molecule or remove_pdb_water) before building the topology.
+
+analysis:
+  "RMSD": [gmx_rms, cpptraj_rms]
+  "RMSF / flexibility per residue": [gmx_rmsf, cpptraj_rmsf]
+  "radius of gyration": [gmx_rgyr, cpptraj_rgyr]
+  "cluster conformations": [gmx_cluster, cpptraj_cluster]
+  "centre / image the trajectory": [gmx_image, cpptraj_image]
+  "remove water": [gmx_trjconv_str, cpptraj_strip, cpptraj_dry]

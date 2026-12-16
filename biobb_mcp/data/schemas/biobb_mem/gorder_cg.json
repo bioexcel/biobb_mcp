@@ -1,0 +1,134 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_mem/json_schemas/1.0/gorder_cg",
+    "name": "biobb_mem GorderCG",
+    "title": "Wrapper of the gorder coarse-grained module for computing lipid order parameters per atom for carbon tails.",
+    "description": "gorder uses GSL for all its selections.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "gorder",
+            "version": "1.1.0",
+            "license": "MIT"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_top_path",
+        "input_traj_path",
+        "output_order_path"
+    ],
+    "properties": {
+        "input_top_path": {
+            "type": "string",
+            "description": "Path to the input structure or topology file",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mem/raw/main/biobb_mem/test/data/CG/cg_test.tpr",
+            "enum": [
+                ".*\\.tpr$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.tpr$",
+                    "description": "Path to the input structure or topology file",
+                    "edam": "format_2333"
+                }
+            ]
+        },
+        "input_traj_path": {
+            "type": "string",
+            "description": "Path to the input trajectory to be processed",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mem/raw/main/biobb_mem/test/data/CG/cg_test.xtc",
+            "enum": [
+                ".*\\.xtc$",
+                ".*\\.trr$",
+                ".*\\.gro$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.xtc$",
+                    "description": "Path to the input trajectory to be processed",
+                    "edam": "format_3875"
+                },
+                {
+                    "extension": ".*\\.trr$",
+                    "description": "Path to the input trajectory to be processed",
+                    "edam": "format_3910"
+                },
+                {
+                    "extension": ".*\\.gro$",
+                    "description": "Path to the input trajectory to be processed",
+                    "edam": "format_2033"
+                }
+            ]
+        },
+        "output_order_path": {
+            "type": "string",
+            "description": "Path to results of the order analysis",
+            "filetype": "output",
+            "sample": "https://github.com/bioexcel/biobb_mem/raw/main/biobb_mem/test/reference/gorder/order_cg.yaml",
+            "enum": [
+                ".*\\.yaml$",
+                ".*\\.xvg$",
+                ".*\\.csv$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.yaml$",
+                    "description": "Path to results of the order analysis",
+                    "edam": "format_3570"
+                },
+                {
+                    "extension": ".*\\.xvg$",
+                    "description": "Path to results of the order analysis",
+                    "edam": "format_2330"
+                },
+                {
+                    "extension": ".*\\.csv$",
+                    "description": "Path to results of the order analysis",
+                    "edam": "format_3752"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "beads": {
+                    "type": "string",
+                    "default": "@membrane",
+                    "wf_prop": false,
+                    "description": "Selection query specifying the beads to be used in the analysis."
+                },
+                "handle_pbc": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": false,
+                    "description": "If False, ignores periodic boundary conditions (PBC)."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

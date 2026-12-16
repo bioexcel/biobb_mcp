@@ -1,0 +1,197 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_mddb/json_schemas/1.0/mddb_lipid_interactions",
+    "name": "biobb_mddb MddbLipidInteractions",
+    "title": "Wrapper of the Membrane lipid-protein interactions analysis from MDDB workflow module.",
+    "description": "Calculate the frequency of contacts between every residue and every type of lipid, using a sampling of frames. The system must include a membrane. Lipids are identified automatically, but non-standard lipid residue names may be forced through the forced_lipids field in the inputs file.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "MDDB Workflow",
+            "version": ">=0.1.12",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_topology_filepath",
+        "input_structure_filepath",
+        "input_trajectory_filepath",
+        "output_analysis_filepath"
+    ],
+    "properties": {
+        "input_topology_filepath": {
+            "type": "string",
+            "description": "Already processed topology file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mddb/raw/master/biobb_mddb/test/data/workflow/membrane_topology.tpr",
+            "enum": [
+                ".*\\.prmtop$",
+                ".*\\.top$",
+                ".*\\.tpr$",
+                ".*\\.psf$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.prmtop$",
+                    "description": "Already processed topology file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+                    "edam": "format_3881"
+                },
+                {
+                    "extension": ".*\\.top$",
+                    "description": "Already processed topology file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+                    "edam": "format_3880"
+                },
+                {
+                    "extension": ".*\\.tpr$",
+                    "description": "Already processed topology file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+                    "edam": "format_2333"
+                },
+                {
+                    "extension": ".*\\.psf$",
+                    "description": "Already processed topology file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+                    "edam": "format_3882"
+                }
+            ]
+        },
+        "input_structure_filepath": {
+            "type": "string",
+            "description": "Already processed mmCIF structure file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mddb/raw/master/biobb_mddb/test/data/workflow/membrane_structure.cif",
+            "enum": [
+                ".*\\.cif$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.cif$",
+                    "description": "Already processed mmCIF structure file, with atoms matching the trajectory (e.g. the output of the input processing block)",
+                    "edam": "format_1477"
+                }
+            ]
+        },
+        "input_trajectory_filepath": {
+            "type": "string",
+            "description": "Already processed XTC trajectory file, with imaged and fitted coordinates (e.g. the output of the input processing block)",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mddb/raw/master/biobb_mddb/test/data/workflow/membrane_trajectory.xtc",
+            "enum": [
+                ".*\\.xtc$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.xtc$",
+                    "description": "Already processed XTC trajectory file, with imaged and fitted coordinates (e.g. the output of the input processing block)",
+                    "edam": "format_3875"
+                }
+            ]
+        },
+        "input_inputs_filepath": {
+            "type": "string",
+            "description": "MDDB workflow inputs file, to set analysis parameters such as interactions, ligands or atom selections. Properties have priority over values in this file",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_mddb/raw/master/biobb_mddb/test/data/workflow/membrane_inputs.json",
+            "enum": [
+                ".*\\.json$",
+                ".*\\.yaml$",
+                ".*\\.yml$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "MDDB workflow inputs file, to set analysis parameters such as interactions, ligands or atom selections. Properties have priority over values in this file",
+                    "edam": "format_3464"
+                },
+                {
+                    "extension": ".*\\.yaml$",
+                    "description": "MDDB workflow inputs file, to set analysis parameters such as interactions, ligands or atom selections. Properties have priority over values in this file",
+                    "edam": "format_3750"
+                },
+                {
+                    "extension": ".*\\.yml$",
+                    "description": "MDDB workflow inputs file, to set analysis parameters such as interactions, ligands or atom selections. Properties have priority over values in this file",
+                    "edam": "format_3750"
+                }
+            ]
+        },
+        "output_analysis_filepath": {
+            "type": "string",
+            "description": "Lipid-protein interactions analysis results",
+            "filetype": "output",
+            "sample": "https://github.com/bioexcel/biobb_mddb/raw/master/biobb_mddb/test/reference/workflow/ref_lipid_interactions.json",
+            "enum": [
+                ".*\\.json$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.json$",
+                    "description": "Lipid-protein interactions analysis results",
+                    "edam": "format_3464"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "binary_path": {
+                    "type": "string",
+                    "default": "mwf",
+                    "wf_prop": false,
+                    "description": "Path to the MDDB workflow executable binary."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                },
+                "container_path": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of your container."
+                },
+                "container_image": {
+                    "type": "string",
+                    "default": "ghcr.io/mmb-irb/mddb_wf:latest",
+                    "wf_prop": false,
+                    "description": "Container Image identifier."
+                },
+                "container_volume_path": {
+                    "type": "string",
+                    "default": "/data",
+                    "wf_prop": false,
+                    "description": "Path to an internal directory in the container."
+                },
+                "container_user_id": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "User number id to be mapped inside the container."
+                },
+                "container_shell_path": {
+                    "type": "string",
+                    "default": "/bin/bash -c",
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of the container shell."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

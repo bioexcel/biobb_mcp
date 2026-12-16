@@ -1,0 +1,44 @@
+name: End-to-end
+
+# Generates scenarios A-C through the HTTP server, creates the conda env from the generated
+# environment.yml files and runs the notebooks and the python workflows (shortened MD runs).
+on:
+  pull_request:
+    paths: ["biobb_mcp/**", "tests/**", "pyproject.toml"]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1"  # weekly, Monday 04:00 UTC
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Conda environment from the generated environment.yml files
+        run: python tests/e2e/make_env.py tests/e2e/work/environment.yml
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: tests/e2e/work/environment.yml
+          environment-name: biobb_mcp_e2e
+          # the default CDN index can lag behind fresh Bioconda uploads by hours
+          condarc: |
+            channels: [conda-forge, bioconda/label/main, bioconda]
+      - name: Run scenarios A-C (jupyter and python)
+        run: python tests/e2e/run_e2e.py --env "$MAMBA_ROOT_PREFIX/envs/biobb_mcp_e2e"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-runs
+          path: tests/e2e/work/runs

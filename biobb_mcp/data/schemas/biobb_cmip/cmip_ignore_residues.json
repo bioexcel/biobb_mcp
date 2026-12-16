@@ -1,0 +1,93 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_cmip/json_schemas/1.0/cmip_ignore_residues",
+    "name": "biobb_cmip CmipIgnoreResidues",
+    "title": "Class to ignore residues in CMIP potential calculations.",
+    "description": "Mark residues which will be ignored in the CMIP potential calculations except for dielectric definition.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "CMIP cmip",
+            "version": "2.7.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_cmip_pdb_path",
+        "output_cmip_pdb_path"
+    ],
+    "properties": {
+        "input_cmip_pdb_path": {
+            "type": "string",
+            "description": "Input PDB file path",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_cmip/raw/master/biobb_cmip/test/data/cmip/input_ignore_res.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Input PDB file path",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_cmip_pdb_path": {
+            "type": "string",
+            "description": "Output PDB file path",
+            "filetype": "output",
+            "sample": "https://github.com/bioexcel/biobb_cmip/raw/master/biobb_cmip/test/reference/cmip/ignore_res_gln3.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Output PDB file path",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "residue_list": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Residue list in the format \"Chain:Resnum\" (no spaces between the elements) separated by commas. A residue without chain (\"3\") is marked in every chain, a chain without residue number (\"A:\") marks the whole chain. ie: \"A:3\"."
+                },
+                "ignore_all": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": false,
+                    "description": "Mark all the residues in the PDB file."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

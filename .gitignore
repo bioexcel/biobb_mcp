@@ -1,0 +1,9 @@
+.condaenv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.cache/
+bundles/
+tests/e2e/work/

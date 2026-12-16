@@ -1,0 +1,294 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_dna/json_schemas/1.0/dna_timeseries",
+    "name": "biobb_dna HelParTimeSeries",
+    "title": "Created time series and histogram plots for each base pair from a helical parameter series file.",
+    "description": "The helical parameter series file is expected to be a table, with the first column being an index and the rest the helical parameter values for each base/basepair.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "In house",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_ser_path",
+        "output_zip_path"
+    ],
+    "properties": {
+        "input_ser_path": {
+            "type": "string",
+            "description": "Path to .ser file for helical parameter. File is expected to be a table, with the first column being an index and the rest the helical parameter values for each base/basepair",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_dna/master/biobb_dna/test/data/dna/canal_output_shift.ser",
+            "enum": [
+                ".*\\.ser$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.ser$",
+                    "description": "Path to .ser file for helical parameter. File is expected to be a table, with the first column being an index and the rest the helical parameter values for each base/basepair",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "output_zip_path": {
+            "type": "string",
+            "description": "Path to output .zip files where data is saved",
+            "filetype": "output",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_dna/master/biobb_dna/test/reference/dna/timeseries_output.zip",
+            "enum": [
+                ".*\\.zip$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.zip$",
+                    "description": "Path to output .zip files where data is saved",
+                    "edam": "format_3987"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "sequence": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Nucleic acid sequence corresponding to the input .ser file. Length of sequence is expected to be the same as the total number of columns in the .ser file, minus the index column (even if later on a subset of columns is selected with the *usecols* option)."
+                },
+                "bins": {
+                    "type": "string",
+                    "default": "auto",
+                    "wf_prop": false,
+                    "description": "Bins for histogram: a number of bins or a binning method. Parameter has same options as matplotlib.pyplot.hist."
+                },
+                "helpar_name": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Helical parameter name. It must match the name of the helical parameter in the .ser input file. ",
+                    "enum": [
+                        "majd",
+                        "majw",
+                        "mind",
+                        "minw",
+                        "inclin",
+                        "tip",
+                        "xdisp",
+                        "ydisp",
+                        "shear",
+                        "stretch",
+                        "stagger",
+                        "buckle",
+                        "propel",
+                        "opening",
+                        "rise",
+                        "roll",
+                        "twist",
+                        "shift",
+                        "slide",
+                        "tilt",
+                        "alphaC",
+                        "alphaW",
+                        "betaC",
+                        "betaW",
+                        "gammaC",
+                        "gammaW",
+                        "deltaC",
+                        "deltaW",
+                        "epsilC",
+                        "epsilW",
+                        "zetaC",
+                        "zetaW",
+                        "chiC",
+                        "chiW",
+                        "phaseC",
+                        "phaseW"
+                    ],
+                    "property_formats": [
+                        {
+                            "name": "majd",
+                            "description": null
+                        },
+                        {
+                            "name": "majw",
+                            "description": null
+                        },
+                        {
+                            "name": "mind",
+                            "description": null
+                        },
+                        {
+                            "name": "minw",
+                            "description": null
+                        },
+                        {
+                            "name": "inclin",
+                            "description": null
+                        },
+                        {
+                            "name": "tip",
+                            "description": null
+                        },
+                        {
+                            "name": "xdisp",
+                            "description": null
+                        },
+                        {
+                            "name": "ydisp",
+                            "description": null
+                        },
+                        {
+                            "name": "shear",
+                            "description": null
+                        },
+                        {
+                            "name": "stretch",
+                            "description": null
+                        },
+                        {
+                            "name": "stagger",
+                            "description": null
+                        },
+                        {
+                            "name": "buckle",
+                            "description": null
+                        },
+                        {
+                            "name": "propel",
+                            "description": null
+                        },
+                        {
+                            "name": "opening",
+                            "description": null
+                        },
+                        {
+                            "name": "rise",
+                            "description": null
+                        },
+                        {
+                            "name": "roll",
+                            "description": null
+                        },
+                        {
+                            "name": "twist",
+                            "description": null
+                        },
+                        {
+                            "name": "shift",
+                            "description": null
+                        },
+                        {
+                            "name": "slide",
+                            "description": null
+                        },
+                        {
+                            "name": "tilt",
+                            "description": null
+                        },
+                        {
+                            "name": "alphaC",
+                            "description": null
+                        },
+                        {
+                            "name": "alphaW",
+                            "description": null
+                        },
+                        {
+                            "name": "betaC",
+                            "description": null
+                        },
+                        {
+                            "name": "betaW",
+                            "description": null
+                        },
+                        {
+                            "name": "gammaC",
+                            "description": null
+                        },
+                        {
+                            "name": "gammaW",
+                            "description": null
+                        },
+                        {
+                            "name": "deltaC",
+                            "description": null
+                        },
+                        {
+                            "name": "deltaW",
+                            "description": null
+                        },
+                        {
+                            "name": "epsilC",
+                            "description": null
+                        },
+                        {
+                            "name": "epsilW",
+                            "description": null
+                        },
+                        {
+                            "name": "zetaC",
+                            "description": null
+                        },
+                        {
+                            "name": "zetaW",
+                            "description": null
+                        },
+                        {
+                            "name": "chiC",
+                            "description": null
+                        },
+                        {
+                            "name": "chiW",
+                            "description": null
+                        },
+                        {
+                            "name": "phaseC",
+                            "description": null
+                        },
+                        {
+                            "name": "phaseW",
+                            "description": null
+                        }
+                    ]
+                },
+                "stride": {
+                    "type": "integer",
+                    "default": 10,
+                    "wf_prop": false,
+                    "description": "granularity of the number of snapshots for plotting time series."
+                },
+                "seqpos": {
+                    "type": "array",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "list of sequence positions (columns indices starting by 1) to analyze.  If not specified it will analyse the complete sequence."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

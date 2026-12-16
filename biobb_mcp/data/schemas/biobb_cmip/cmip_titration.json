@@ -1,0 +1,185 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_cmip/json_schemas/1.0/cmip_titration",
+    "name": "biobb_cmip CmipTitration",
+    "title": "Wrapper class for the CMIP titration module.",
+    "description": "Add water molecules, positive ions (Na+) and negative ions (Cl-) in the energetically most favorable locations of a structure with the CMIP titration module.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "CMIP Titration",
+            "version": "2.7.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_pdb_path",
+        "output_pdb_path"
+    ],
+    "properties": {
+        "input_pdb_path": {
+            "type": "string",
+            "description": "Path to the input PDB file",
+            "filetype": "input",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_cmip/master/biobb_cmip/test/data/cmip/1kim_h.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the input PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "output_pdb_path": {
+            "type": "string",
+            "description": "Path to the output PDB file",
+            "filetype": "output",
+            "sample": "https://raw.githubusercontent.com/bioexcel/biobb_cmip/master/biobb_cmip/test/reference/cmip/1kim_neutral.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the output PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "input_vdw_params_path": {
+            "type": "string",
+            "description": "Path to the CMIP input Van der Waals force parameters, if not provided the CMIP conda installation one is used (\"$CONDA_PREFIX/share/cmip/dat/vdwprm\")",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the CMIP input Van der Waals force parameters, if not provided the CMIP conda installation one is used (\"$CONDA_PREFIX/share/cmip/dat/vdwprm\")",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "input_params_path": {
+            "type": "string",
+            "description": "Path to the CMIP input parameters file",
+            "filetype": "input",
+            "sample": null,
+            "enum": [
+                ".*\\.txt$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.txt$",
+                    "description": "Path to the CMIP input parameters file",
+                    "edam": "format_2330"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "params": {
+                    "type": "object",
+                    "default": {},
+                    "wf_prop": false,
+                    "description": "CMIP options specification."
+                },
+                "energy_cutoff": {
+                    "type": "number",
+                    "default": 9999.9,
+                    "wf_prop": false,
+                    "description": "Energy cutoff, extremely high value to enable the addition of all the ions and waters before reaching the cutoff."
+                },
+                "num_wats": {
+                    "type": "integer",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Number of water molecules to be added. If not set, the value of the params property or the CMIP default."
+                },
+                "neutral": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": false,
+                    "description": "Neutralize the charge of the system. If selected *num_positive_ions* and *num_negative_ions* values will not be taken into account."
+                },
+                "num_positive_ions": {
+                    "type": "integer",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Number of positive ions to be added (Tipatom IP=Na+). If not set, the value of the params property or the CMIP default."
+                },
+                "num_negative_ions": {
+                    "type": "integer",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Number of negative ions to be added (Tipatom IM=Cl-). If not set, the value of the params property or the CMIP default."
+                },
+                "binary_path": {
+                    "type": "string",
+                    "default": "titration",
+                    "wf_prop": false,
+                    "description": "Path to the CMIP Titration executable binary."
+                },
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                },
+                "container_path": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of your container."
+                },
+                "container_image": {
+                    "type": "string",
+                    "default": "cmip/cmip:latest",
+                    "wf_prop": false,
+                    "description": "Container Image identifier."
+                },
+                "container_volume_path": {
+                    "type": "string",
+                    "default": "/data",
+                    "wf_prop": false,
+                    "description": "Path to an internal directory in the container."
+                },
+                "container_user_id": {
+                    "type": "string",
+                    "default": null,
+                    "wf_prop": false,
+                    "description": "User number id to be mapped inside the container."
+                },
+                "container_shell_path": {
+                    "type": "string",
+                    "default": "/bin/bash",
+                    "wf_prop": false,
+                    "description": "Path to the binary executable of the container shell."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

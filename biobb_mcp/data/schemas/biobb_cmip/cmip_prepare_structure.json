@@ -1,0 +1,115 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://bioexcel.eu/biobb_cmip/json_schemas/1.0/cmip_prepare_structure",
+    "name": "biobb_cmip PrepareStructure",
+    "title": "Generate a CMIP suitable PDB input.",
+    "description": "Generate a CMIP suitable PDB input from a common PDB file or a Topology + PDB file.",
+    "type": "object",
+    "info": {
+        "wrapped_software": {
+            "name": "CMIP cmip",
+            "version": "2.7.0",
+            "license": "Apache-2.0"
+        },
+        "ontology": {
+            "name": "EDAM",
+            "schema": "http://edamontology.org/EDAM.owl"
+        }
+    },
+    "required": [
+        "input_pdb_path",
+        "output_cmip_pdb_path"
+    ],
+    "properties": {
+        "input_pdb_path": {
+            "type": "string",
+            "description": "Path to the input PDB file",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_cmip/raw/master/biobb_cmip/test/data/cmip/egfr.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the input PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "input_topology_path": {
+            "type": "string",
+            "description": "Path to the input topology path",
+            "filetype": "input",
+            "sample": "https://github.com/bioexcel/biobb_cmip/raw/master/biobb_cmip/test/data/cmip/egfr_topology.zip",
+            "enum": [
+                ".*\\.zip$",
+                ".*\\.top$",
+                ".*\\.psf$",
+                ".*\\.prmtop$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.zip$",
+                    "description": "Path to the input topology path",
+                    "edam": "format_3987"
+                },
+                {
+                    "extension": ".*\\.top$",
+                    "description": "Path to the input topology path",
+                    "edam": "format_3880"
+                },
+                {
+                    "extension": ".*\\.psf$",
+                    "description": "Path to the input topology path",
+                    "edam": "format_3882"
+                },
+                {
+                    "extension": ".*\\.prmtop$",
+                    "description": "Path to the input topology path",
+                    "edam": "format_3881"
+                }
+            ]
+        },
+        "output_cmip_pdb_path": {
+            "type": "string",
+            "description": "Path to the output PDB file",
+            "filetype": "output",
+            "sample": "https://github.com/bioexcel/biobb_cmip/raw/master/biobb_cmip/test/reference/cmip/egfr_cmip.pdb",
+            "enum": [
+                ".*\\.pdb$"
+            ],
+            "file_formats": [
+                {
+                    "extension": ".*\\.pdb$",
+                    "description": "Path to the output PDB file",
+                    "edam": "format_1476"
+                }
+            ]
+        },
+        "properties": {
+            "type": "object",
+            "properties": {
+                "remove_tmp": {
+                    "type": "boolean",
+                    "default": true,
+                    "wf_prop": true,
+                    "description": "Remove temporal files."
+                },
+                "restart": {
+                    "type": "boolean",
+                    "default": false,
+                    "wf_prop": true,
+                    "description": "Do not execute if output files exist."
+                },
+                "sandbox_path": {
+                    "type": "string",
+                    "default": "./",
+                    "wf_prop": true,
+                    "description": "Parent path to the sandbox directory."
+                }
+            }
+        }
+    },
+    "additionalProperties": false
+}

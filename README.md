@@ -100,9 +100,9 @@ references the user's files by name, or fetches PDB codes when it runs.
 ## How it works
 
 ```
-bioexcel/biobb (registry: which packages are active) ─┐
+bioexcel/biobb (registry: which packages are active) ────┐
 biobb_* package repos, at their latest Bioconda release ─┼─► catalog (biobb_mcp/data) ─► MCP tools
-bioexcel/biobb_workflows + tutorial notebooks ──────────┘        │
+bioexcel/biobb_workflows + tutorial notebooks ───────────┘       │
                                                                  ▼
           LLM builds a WorkflowSpec ─► validator ─► renderers ─► notebook | workflow.py/yml + environment.yml + README.md
 ```

@@ -80,12 +80,12 @@ systemctl list-timers biobb-mcp-update.timer
 
 **First install only:** `:production` is created by the first promotion, so it may not exist yet
 (`docker buildx imagetools inspect ghcr.io/bioexcel/biobb_mcp:production` says "not found"). Until then,
-pin production to the release `:staging` points to, in `/srv/biobb-mcp/compose.override.yml`. Compose reads
-that file on its own, timer runs included:
+pin production to the release `:staging` points to (`curl -fsS http://127.0.0.1:8001/health` gives its
+version) in `/srv/biobb-mcp/compose.override.yml`. Compose reads that file on its own, timer runs included:
 ```yaml
 services:
   production:
-    image: ghcr.io/bioexcel/biobb_mcp:v0.1.1
+    image: ghcr.io/bioexcel/biobb_mcp:vX.Y.Z
 ```
 Once `:production` exists, delete the file and run `sudo systemctl start biobb-mcp-update.service`.
 

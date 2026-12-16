@@ -28,6 +28,11 @@ def test_every_workflow_has_a_template(catalog):
         assert r.tools, r.name
 
 
+def test_registry_tooling_is_not_a_package(catalog):
+    assert "biobb_mcp" in DENYLIST
+    assert "biobb_mcp" not in catalog.packages
+
+
 def test_entry_points_formats():
     setup = '''entry_points={"console_scripts": ["a = pkg.mod.a:main", "b = pkg.mod.b:B.main"]}'''
     assert entry_points(setup) == {"a": "pkg.mod.a", "b": "pkg.mod.b"}

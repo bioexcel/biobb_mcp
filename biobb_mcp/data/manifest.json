@@ -1,6 +1,6 @@
 {
   "builder_version": "0.1.0",
-  "built_at": "2026-12-16T11:20:57Z",
+  "built_at": "2026-12-22T12:41:09Z",
   "counts": {
     "blocks": 247,
     "packages": 20,
@@ -74,8 +74,8 @@
     "biobb_wf_mem": "e78d75bf704cd85fc7d179c0d43cb099a65a63e8",
     "biobb_wf_pmx_tutorial": "05bce2f00730bf51f53589a36dd7065d48edabcb",
     "biobb_wf_protein-complex_md_setup": "5da445d66acc8e00b4c6d2feac6e6e399730ea00",
-    "biobb_wf_structure_checking": "c9af0734fa296a9556d775e3ce38bddd50c0a008",
+    "biobb_wf_structure_checking": "e60bb85f97d85700f64b341e715f0e34c91692e1",
     "biobb_wf_virtual-screening": "5142e42c44ff4587cd4213bd08df207438e0e3c1",
-    "biobb_workflows": "2fcb47cb5b8ca4f3d481950b858ac3eac5b97cfe"
+    "biobb_workflows": "495ebe8b3d79bb9cf6b1eda0581020701d03c75c"
   }
 }
